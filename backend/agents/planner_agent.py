@@ -77,10 +77,11 @@ class AgentIntent:
 
 
 def parse_intent(user_message: str, conversation_context: str = "") -> AgentIntent:
-    """
-    Use Gemini LLM to extract intent and entities from user message.
-    Falls back to UNKNOWN if parsing fails.
-    """
+    # Fast fallback if API key is missing or invalid format (Gemini keys start with AIzaSy)
+    if not settings.gemini_api_key or not settings.gemini_api_key.strip().startswith("AIzaSy"):
+        print("[PlannerAgent] Invalid/missing Gemini API key. Skipping LLM call.")
+        return AgentIntent(intent="UNKNOWN", confidence=0.0, entities={})
+
     from datetime import date
     today = date.today().isoformat()
 
@@ -97,6 +98,7 @@ def parse_intent(user_message: str, conversation_context: str = "") -> AgentInte
             model="gemini-2.0-flash",
             google_api_key=settings.gemini_api_key,
             temperature=0.1,
+            max_retries=0,
         )
         response = llm.invoke([
             SystemMessage(content=system_prompt),

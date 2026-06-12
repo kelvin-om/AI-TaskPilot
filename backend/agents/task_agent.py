@@ -54,6 +54,7 @@ def build_agent_executor(today: str, user_id: str) -> AgentExecutor:
         model="gemini-2.0-flash",
         google_api_key=settings.gemini_api_key,
         temperature=0.3,
+        max_retries=0,
     )
 
     prompt = ChatPromptTemplate.from_messages([
