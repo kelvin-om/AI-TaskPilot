@@ -1,0 +1,28 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+sqlalchemy==2.0.36
+pydantic==2.10.3
+pydantic-settings==2.6.1
+python-dotenv==1.0.1
+
+# LLM & Agent Framework
+langchain==0.3.14
+langchain-google-genai==2.0.7
+langchain-core==0.3.29
+langgraph==0.2.60
+langchain-community==0.3.14
+
+# Google Chat (async/proactive messaging - optional)
+google-auth==2.37.0
+google-api-python-client==2.157.0
+
+# Telegram (optional secondary)
+python-telegram-bot==21.9
+
+# Background Jobs
+apscheduler==3.10.4
+
+# Utilities
+httpx==0.28.1
+python-multipart==0.0.18
+aiofiles==24.1.0

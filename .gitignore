@@ -1,0 +1,62 @@
+# ─── Python ──────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.egg
+*.egg-info/
+dist/
+build/
+*.so
+*.spec
+
+# ─── Virtual Environments ────────────────────
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# ─── Environment Variables (SECRETS!) ────────
+.env
+*.env
+!.env.example
+
+# ─── Database ────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─── Google Service Account (SECRETS!) ───────
+service-account.json
+*-service-account.json
+*.json.key
+
+# ─── Node / Frontend ─────────────────────────
+node_modules/
+frontend/dist/
+frontend/build/
+.npm/
+
+# ─── IDEs ────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Logs ────────────────────────────────────
+*.log
+logs/
+
+# ─── Coverage / Testing ──────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# ─── Docker ──────────────────────────────────
+.dockerignore
