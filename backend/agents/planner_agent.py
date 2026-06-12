@@ -26,6 +26,8 @@ INTENT_TYPES = [
     "UNKNOWN",
 ]
 
+# NOTE: Uses TODAY_DATE as a plain text placeholder replaced at runtime via str.replace()
+# This avoids conflicts with Python's .format() and the JSON curly braces in the schema
 PLANNER_SYSTEM_PROMPT = """You are an AI task management assistant's intent parser.
 Your job is to analyze user messages and extract their intent and relevant entities.
 
@@ -37,8 +39,8 @@ Respond ONLY with valid JSON matching this exact structure:
     "title": "<task title if mentioned>",
     "assigned_to": "<person name if mentioned>",
     "priority": "<low|medium|high|urgent if mentioned>",
-    "due_date": "<YYYY-MM-DD format if date mentioned, today=today's ISO date>",
-    "task_id": <integer if a task ID is mentioned>,
+    "due_date": "<YYYY-MM-DD format if date mentioned>",
+    "task_id": <integer if a task ID is mentioned, else null>,
     "status": "<todo|in_progress|done|cancelled if mentioned>",
     "search_query": "<search terms if searching>",
     "description": "<additional task details if mentioned>"
@@ -60,10 +62,10 @@ INTENT_TYPES:
 Rules:
 - Extract "assigned_to" only if a person's name is clearly mentioned
 - For due_date, convert relative dates like "tomorrow", "Friday", "next week" to YYYY-MM-DD
-- Today's date is {today}
+- Today's date is TODAY_DATE
 - If priority is not mentioned, omit it from entities
 - Only include entities that are clearly present in the message
-- Do NOT include markdown, backticks, or explanation text—JSON ONLY
+- Do NOT include markdown, backticks, or explanation text — JSON ONLY
 """
 
 
@@ -82,7 +84,8 @@ def parse_intent(user_message: str, conversation_context: str = "") -> AgentInte
     from datetime import date
     today = date.today().isoformat()
 
-    system_prompt = PLANNER_SYSTEM_PROMPT.format(today=today)
+    # str.replace avoids .format() conflicts with the JSON braces in the prompt
+    system_prompt = PLANNER_SYSTEM_PROMPT.replace("TODAY_DATE", today)
 
     if conversation_context:
         full_message = f"{conversation_context}\n\nCurrent user message: {user_message}"
@@ -101,7 +104,7 @@ def parse_intent(user_message: str, conversation_context: str = "") -> AgentInte
         ])
 
         raw = response.content.strip()
-        # Strip markdown code blocks if present
+        # Strip markdown code blocks if Gemini wraps response in ```json ... ```
         if raw.startswith("```"):
             raw = raw.split("```")[1]
             if raw.startswith("json"):
@@ -112,7 +115,10 @@ def parse_intent(user_message: str, conversation_context: str = "") -> AgentInte
         return AgentIntent(
             intent=data.get("intent", "UNKNOWN"),
             confidence=float(data.get("confidence", 0.5)),
-            entities={k: v for k, v in data.get("entities", {}).items() if v is not None and v != ""},
+            entities={
+                k: v for k, v in data.get("entities", {}).items()
+                if v is not None and v != "" and v != "null"
+            },
         )
 
     except Exception as e:
